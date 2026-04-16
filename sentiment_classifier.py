@@ -1,12 +1,20 @@
 import pandas as pd
 import jieba
+import joblib
+import pickle
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from collections import Counter
 import warnings
+import os
 
-# 屏蔽所有系统警告，确保输出纯净
 warnings.filterwarnings("ignore")
+
+MODEL_PATH = "sentiment_model.pkl"
+VECTORIZER_PATH = "vectorizer.pkl"
+
+def jieba_tokenizer(text):
+    return jieba.lcut(text)
 
 def main():
     # 1. 载入数据
@@ -15,7 +23,7 @@ def main():
     except: return
 
     # 2. 核心逻辑处理 (CPU)
-    vectorizer = CountVectorizer(tokenizer=jieba.lcut, token_pattern=None)
+    vectorizer = CountVectorizer(tokenizer=jieba_tokenizer, token_pattern=None)
     X_vec = vectorizer.fit_transform(df['text'])
     model = MultinomialNB()
     model.fit(X_vec, df['label'])
@@ -43,6 +51,13 @@ def main():
     print(f"-> 识别 [负面差评]: {counts.get(0, 0)} 条")
     print("="*60)
     print("█"*115 + "\n")
+
+    # 5. 模型持久化
+    joblib.dump(model, MODEL_PATH)
+    with open(VECTORIZER_PATH, 'wb') as f:
+        pickle.dump(vectorizer, f)
+    print(f"模型已保存至: {os.path.abspath(MODEL_PATH)}")
+    print(f"特征向量化器已保存至: {os.path.abspath(VECTORIZER_PATH)}")
 
 if __name__ == "__main__":
     main()
