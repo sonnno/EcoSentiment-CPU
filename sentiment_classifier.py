@@ -4,6 +4,7 @@ from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from collections import Counter
 import warnings
+import joblib
 
 # 屏蔽所有系统警告，确保输出纯净
 warnings.filterwarnings("ignore")
@@ -21,6 +22,13 @@ def main():
     model.fit(X_vec, df['label'])
     y_pred = model.predict(X_vec)
     counts = Counter(y_pred)
+
+    vectorizer.tokenizer = None
+    joblib.dump(model, 'sentiment_model.pkl')
+    joblib.dump(vectorizer, 'vectorizer.pkl')
+    print("\n[OK] Model and vectorizer persisted successfully:")
+    print("   -> sentiment_model.pkl")
+    print("   -> vectorizer.pkl")
 
     # 3. 【唯一输出：120 条全量扫描列表】
     print("\n" + "█"*115)
